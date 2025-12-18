@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Product Order / Reservation</title>
+  <style>
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(180deg, #0f172a 0%, #0b5ed7 100%);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: #111827;
+      padding: 26px;
+      border-radius: 14px;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+      border-top: 4px solid #38bdf8;
+    }
+    h2 { text-align: center; margin-bottom: 8px; }
+    p { text-align: center; color: #666; font-size: 14px; margin-bottom: 16px; }
+    input, select, textarea, button {
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      padding: 8px;
+    }
+    input, select, textarea {
+      background: #1f2933;
+      color: #ffffff;
+      margin-bottom: 12px;
+      width: 100%;
+    }
+    button {
+      background: #25D366;
+      color: #fff;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 8px;
+    }
+    button:hover { opacity: 0.9; }
+    .quantity-buttons { display: flex; gap: 8px; margin-bottom: 12px; }
+    .quantity-buttons button { flex: 1; background: #38bdf8; }
+    #pickupBtn {
+      background: #38bdf8;
+      color: #fff;
+      font-weight: 600;
+      border: none;
+      border-radius: 6px;
+      padding: 8px;
+      cursor: pointer;
+      width: 100%;
+      text-align: left;
+    }
+    #pickupTime { display: none; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 style="text-align:center; font-size:22px; font-weight:bold; color:#38bdf8;">S&R MEMBERSHIP SHOPPING</h1>
+    <p style="text-align:center; font-weight:600; color:#e5e7eb;">Frozen and Chilled Associate</p>
+    <p style="text-align:center; margin-bottom:12px;">Jeff Casalmer</p>
+    <p style="text-align:center; margin-bottom:16px;">Welcome our dear member 👋</p>
+
+    <div style="text-align:center; margin-bottom:20px;">
+      <button onclick="document.getElementById('orderSection').scrollIntoView();">Proceed to Order</button>
+      <p style="margin-top:12px; font-size:14px; color:#333; line-height:1.4;">
+        Please order only products from the <strong>post freezer</strong>, <strong>wall freezer</strong>, and <strong>chilled freezer</strong>.<br />
+        If you are the member who placed the order, kindly ask the guard to call <strong>Jeff</strong> at the <strong>OB Department</strong> upon arrival.<br /><br />
+        <strong>⏰ Cut-off Time:</strong> Orders are accepted until <strong>2:30 PM</strong> only.
+      </p>
+    </div>
+
+    <div id="orderSection">
+      <h2 style="text-align:center; color:#38bdf8; margin-bottom:12px;">Place Your Order</h2>
+      <p>Order will be sent directly to WhatsApp</p>
+
+      <label>MEMBER'S NAME:</label>
+      <input type="text" id="memberName" placeholder="Enter member name" />
+      
+      <label>PRODUCT:</label>
+      <input type="text" id="product" placeholder="Enter product" />
+
+      <label>QUANTITY:</label>
+      <div class="quantity-buttons">
+        <button type="button" onclick="setQuantityType('Pieces')">By Pieces</button>
+        <button type="button" onclick="setQuantityType('Box')">By Box</button>
+      </div>
+      <select id="quantity" style="display:none;"></select>
+      <input type="hidden" id="quantityType" />
+
+      <label>ENTER PICK UP DATE:</label>
+      <input type="date" id="pickupDate" />
+
+      <button type="button" id="pickupBtn" onclick="togglePickupTime()">Select Pickup Time</button>
+      <select id="pickupTime">
+      </select>
+
+      <textarea id="notes" placeholder="Additional notes"></textarea>
+
+      <button onclick="sendToWhatsApp()">Send Order to WhatsApp</button>
+    </div>
+  </div>
+
+  <script>
+    // Quantity selection
+    const quantitySelect = document.getElementById('quantity');
+    const quantityTypeInput = document.getElementById('quantityType');
+
+    function setQuantityType(type) {
+      quantitySelect.style.display = 'block';
+      quantitySelect.innerHTML = '';
+      quantityTypeInput.value = type;
+
+      let max = type === 'Pieces' ? 10 : 15;
+      for (let i = 1; i <= max; i++) {
+        quantitySelect.innerHTML += `<option value="${i}">${i}</option>`;
+      }
+    }
+
+    // Pickup time toggle
+    function togglePickupTime() {
+      const pickupSelect = document.getElementById('pickupTime');
+      pickupSelect.style.display = pickupSelect.style.display === 'none' ? 'block' : 'none';
+    }
+
+    // Generate pickup times (6:00 AM – 3:30 PM)
+    const pickupSelect = document.getElementById('pickupTime');
+    let hour = 6;
+    let minute = 0;
+    while (hour < 16 || (hour === 15 && minute <= 30)) {
+      let displayHour = hour;
+      let ampm = 'AM';
+      if (hour >= 12) {
+        ampm = 'PM';
+        if (hour > 12) displayHour = hour - 12;
+      }
+      let displayMinute = minute === 0 ? '00' : '30';
+      const timeString = `${displayHour}:${displayMinute} ${ampm}`;
+      const valueString = `${hour}:${displayMinute}`;
+      pickupSelect.innerHTML += `<option value="${valueString}">${timeString}</option>`;
+
+      minute += 30;
+      if (minute === 60) { minute = 0; hour += 1; }
+    }
+
+    // Send order to WhatsApp
+    function sendToWhatsApp() {
+      const memberName = document.getElementById('memberName').value;
+      const product = document.getElementById('product').value;
+      const quantity = document.getElementById('quantity').value;
+      const pickupDate = document.getElementById('pickupDate').value;
+      const pickupTime = document.getElementById('pickupTime').value;
+      const notes = document.getElementById('notes').value;
+
+      if (!memberName || !product || !quantity || !pickupDate || !pickupTime) {
+        alert('Please fill in all required fields');
+        return;
+      }
+
+      const phoneNumber = "639079436748"; // WhatsApp number
+      const quantityType = document.getElementById('quantityType').value;
+
+      const message = `New Order
+
+Member Name: ${memberName}
+Product: ${product}
+Quantity: ${quantity} (${quantityType})
+Pick-up Date: ${pickupDate}
+Pick-up Time: ${pickupTime}
+Notes: ${notes}`;
+
+      const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, '_blank');
+    }
+  </script>
+</body>
+</html>
